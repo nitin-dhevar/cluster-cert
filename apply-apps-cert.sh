@@ -72,6 +72,10 @@ echo "${CLEAN_CERT_SECRET_YAML}" | \
     sed "s/namespace: ${NAMESPACE}/namespace: openshift-ingress/" | \
     oc apply -f -
 
+echo "Waiting for IngressController to be available..."
+oc wait --for=condition=Available ingresscontroller/default \
+  -n openshift-ingress-operator --timeout=300s
+
 echo "Patching the certificate into the IngressController on claimed cluster..."
 oc patch ingresscontroller.operator default \
      --type=merge -p \
